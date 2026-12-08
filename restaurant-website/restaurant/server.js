@@ -19,16 +19,19 @@ const stockChanged=()=>{fs.writeFileSync('stock.json',JSON.stringify(outOfStock)
 const MOVES={owner:{new:['preparing','rejected'],preparing:['ready']},delivery:{ready:['out'],out:['paid']}};
 const send=(res,code,body)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(body))};
 const body=req=>new Promise((ok,no)=>{let d='';req.on('data',c=>{d+=c;if(d.length>1e4)req.destroy()});req.on('end',()=>{try{ok(JSON.parse(d))}catch(e){no(e)}})});
+async function sendNtfy(title,msg){
+ const ntfy=process.env.NTFY_TOPIC||'goodfood-karthik-8499808087';
+ if(!ntfy)return;
+ try{
+  const r=await fetch(`https://ntfy.sh/${encodeURIComponent(ntfy)}`,{method:'POST',headers:{Title:title},body:msg});
+  console.log('ntfy:',ntfy,'status:',r.status);
+  if(!r.ok)console.error('ntfy error:',r.status,await r.text());
+ }catch(e){console.error('ntfy failed:',e.message)}
+}
 async function notifyKarthikWhatsApp(o){
  const lines=o.items.map(i=>`${i.qty}x ${i.name} (₹${i.qty*i.price})`).join('\n');
  const msg=`New Order #${o.no} (₹${o.total})\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nItems:\n${lines}`;
- const ntfy=process.env.NTFY_TOPIC||'goodfood-karthik-8499808087';
- if(ntfy){
-  try{
-   const r=await fetch(`https://ntfy.sh/${encodeURIComponent(ntfy)}`,{method:'POST',headers:{Title:`New Order #${o.no} (Rs.${o.total})`},body:msg});
-   if(!r.ok)console.error('ntfy error:',r.status,await r.text());
-  }catch(e){console.error('ntfy failed:',e.message)}
- }
+ sendNtfy(`New Order #${o.no} (Rs.${o.total})`,msg);
  const cmbKey=process.env.CALLMEBOT_API_KEY;
  if(cmbKey){
   try{
