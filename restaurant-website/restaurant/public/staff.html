@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8f1d16"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Staff</title><link rel="stylesheet" href="style.css">
+<header><h1 id="head"></h1><p id="cash"></p></header>
+<main>
+  <form id="login" class="card">
+    <input id="rider" placeholder="Delivery boy name (e.g. Ravi)" hidden>
+    <input id="pin" type="password" placeholder="PIN">
+    <button>Start receiving orders</button>
+  </form>
+  <div id="stock-box" hidden></div>
+  <div id="list"></div>
+</main>
+<script src="common.js"></script><script>
+const role=location.search.includes('delivery')?'delivery':'owner';
+if(role==='delivery')$('#rider').hidden=false;
+const riderName=()=>$('#rider').value.trim();
+const headers=()=>role==='delivery'?{'x-role':role,'x-pin':$('#pin').value,'x-rider':riderName()}:{'x-role':role,'x-pin':$('#pin').value};
+$('#head').textContent=role==='owner'?'Owner kitchen':'Delivery rider';
+const ACT={owner:{new:[['preparing','Accept order'],['rejected','Reject']],preparing:[['ready','Ready, call rider']]},delivery:{ready:[['out','Pick up (Out for delivery)']],out:[['paid','Delivered & cash collected']]}}[role];
+const STATUS_LABEL={new:'New order',preparing:'Cooking',ready:'Ready for pickup',out:'Out for delivery',paid:'Delivered & cash collected',rejected:'Rejected'};
+const alertOn=role==='owner'?'new':'ready';let seen=new Set();
+
+async function renderStock(){
+  if(role!=='owner')return;
+  const[menu,cfg]=await Promise.all([fetch('/api/menu').then(r=>r.json()),fetch('/api/config').then(r=>r.json())]);
+  const off=new Set(cfg.outOfStock||[]);
+  const box=$('#stock-box');box.hidden=false;
+  box.innerHTML=`<details class="card"><summary style="cursor:pointer;font-weight:800;">Menu Stock (${off.size} out of stock)</summary><div style="margin-top:10px;">`+
+    Object.values(menu).map(([title,items])=>`<div style="margin:10px 0 4px;font-weight:800;">${esc(title)}</div>`+
+      Object.keys(items).map(n=>{const oos=off.has(n);return `<div class="row"><span>${esc(n)}</span><button type="button" data-stock="${esc(n)}" data-in="${oos?1:0}" style="background:${oos?'#666':'#2d7a3e'};">${oos?'Out of stock (Tap to enable)':'In stock'}</button></div>`;}).join('')
+    ).join('')+`</div></details>`;
+}
+$('#stock-box').onclick=async e=>{
+  const btn=e.target.closest('button[data-stock]');if(!btn)return;
+  await fetch('/api/stock',{method:'POST',headers:headers(),body:JSON.stringify({name:btn.dataset.stock,inStock:btn.dataset.in==='1'})});
+  renderStock();
+};
+
+function renderCard(o){
+  const label=STATUS_LABEL[o.status]||o.status;
+  const riderLine=o.rider?`<br><b>Rider:</b> ${esc(o.rider)}`:'';
+  const timeLine=o.paidAt?`<br><small>Delivered: ${new Date(o.paidAt).toLocaleString()}</small>`:'';
+  const btns=(ACT[o.status]||[]).map(([s,t])=>`<button data-id="${o.id}" data-s="${s}" data-total="${o.total}">${t}</button> `).join('');
+  const feeNote=o.deliveryFee?` (incl. ₹${o.deliveryFee} delivery)`:'';
+  return `<div class="card ${o.status}"><b>#${o.no} ₹${o.total}</b>${feeNote}, ${label}<br>${o.items.map(i=>i.qty+' × '+i.name).join(', ')}<br>${esc(o.name)}, <a href="tel:${o.phone}">${o.phone}</a><br>${esc(o.address)}${riderLine}${timeLine}${btns?'<br>'+btns:''}</div>`;
+}
+
+async function load(){
+  const r=await fetch('/api/orders',{headers:headers()});if(!r.ok)return false;const all=await r.json();
+  const fresh=all.filter(o=>o.status===alertOn&&!seen.has(o.id));fresh.forEach(o=>seen.add(o.id));
+  if(fresh.length)alertUser(`Order #${fresh.at(-1).no} ${role==='owner'?'received':'ready for pickup'}`);
+  if(role==='delivery'){
+    const me=riderName();
+    $('#head').textContent=`Delivery rider — ${me}`;
+    const myHistory=all.filter(o=>o.status==='paid'&&o.rider&&o.rider.toLowerCase()===me.toLowerCase());
+    const today=myHistory.filter(o=>new Date(o.paidAt).toDateString()===new Date().toDateString());
+    $('#cash').textContent=`${me}: ${today.length} deliveries today (₹${today.reduce((s,o)=>s+o.total,0)}) · ${myHistory.length} total deliveries`;
+    const active=all.filter(o=>o.status==='ready'||o.status==='out');
+    $('#list').innerHTML=
+      `<h2>Active &amp; Ready for Pickup</h2>`+
+      (active.slice().reverse().map(renderCard).join('')||'<div class="card">No active deliveries right now.</div>')+
+      `<h2>Past Delivery History (${esc(me)})</h2>`+
+      (myHistory.slice().reverse().map(renderCard).join('')||'<div class="card">No past deliveries yet for '+esc(me)+'.</div>');
+  }else{
+    const today=all.filter(o=>o.status==='paid'&&new Date(o.paidAt).toDateString()===new Date().toDateString());
+    $('#cash').textContent=`Cash collected today: ₹${today.reduce((s,o)=>s+o.total,0)} from ${today.length} orders`;
+    $('#list').innerHTML=all.slice().reverse().map(renderCard).join('')||'<div class="card">No orders yet. New ones appear here.</div>';
+    renderStock();
+  }
+  return true;
+}
+
+$('#login').onsubmit=async e=>{
+  e.preventDefault();
+  if(role==='delivery'&&!riderName())return alert('Please enter your delivery boy name.');
+  if(await load()){$('#login').hidden=true;live(load)}else alert('Wrong PIN');
+};
+
+$('#list').onclick=async e=>{
+  const{id,s,total}=e.target.dataset;
+  if(!id||(s==='paid'&&!confirm(`Did you receive ₹${total} in cash?`)))return;
+  const r=await fetch('/api/orders/'+id,{method:'POST',headers:headers(),body:JSON.stringify({status:s})});
+  if(!r.ok)alert((await r.json()).error);
+  load();
+};
+</script>

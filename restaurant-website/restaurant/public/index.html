@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#8f1d16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>Good Food Kitchen — Biryani, Starters &amp; Tiffins</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Good Food Kitchen</div>
+          <div class="brand-sub">Biryani &middot; Starters &middot; Tiffins &middot; Parotta</div>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a href="#top">Home</a>
+        <a href="#explore">Menu</a>
+        <a href="#how-it-works">How it works</a>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button id="install-btn" hidden class="btn-secondary" style="padding:8px 14px;font-size:0.84rem;">Install App</button>
+        <button class="nav-cart-btn" onclick="scrollToCheckout()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          Cart <span class="cart-badge" id="nav-count">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header id="top" class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="pill-tag">&#9733; Biryani &bull; Starters &bull; Tiffins</div>
+        <h1>Good food. Good mood.</h1>
+        <div class="hero-accent"></div>
+        <p class="hero-lead">
+          Slow-cooked biryani, sizzling starters and tiffins straight off the griddle &mdash; cooked to order and sent hot to your door.
+        </p>
+        <div class="hero-actions">
+          <a href="#order-menu" class="btn-primary">Order online &rarr;</a>
+          <a href="#explore" class="btn-secondary">See the full menu</a>
+        </div>
+        <div class="hero-footnote">Cash on delivery &amp; UPI &bull; Freshly cooked</div>
+      </div>
+
+      <div class="hero-media">
+        <div class="hero-img-wrap">
+          <img src="img/biryani.jpg" alt="Dum Biryani served hot">
+        </div>
+        <div class="hero-float-card">
+          <div class="hero-float-icon" aria-hidden="true">&#127835;</div>
+          <div>
+            <div class="hero-float-label">Today's Signature</div>
+            <div class="hero-float-title">Dum Biryani</div>
+          </div>
+          <span class="hero-float-price">₹240</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4-Column Feature Strip -->
+  <section class="features-strip">
+    <div class="container features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">&#128293;</div>
+        <div>
+          <div class="feature-title">Cooked to order</div>
+          <div class="feature-desc">Every biryani is layered fresh when ordered.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">&#128666;</div>
+        <div>
+          <div class="feature-title">Delivery &amp; pickup</div>
+          <div class="feature-desc">Hot to your door or collect from the counter.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">&#128179;</div>
+        <div>
+          <div class="feature-title">Cash or UPI</div>
+          <div class="feature-desc">Pay on delivery or with GPay, PhonePe &amp; Paytm.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">&#128203;</div>
+        <div>
+          <div class="feature-title">Printed prices</div>
+          <div class="feature-desc">What you see on the menu card is what you pay.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Order Tracker -->
+  <div class="container track-wrap" id="track"></div>
+
+  <!-- Explore the Menu -->
+  <section id="explore" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Explore the menu</h2>
+          <p class="section-sub">Five sections, twenty-five dishes, all from our printed menu card.</p>
+        </div>
+        <a href="#order-menu" class="link-action" onclick="selectCategory('all')">See all 25 dishes &darr;</a>
+      </div>
+      <div class="cat-grid" id="explore-grid"></div>
+    </div>
+  </section>
+
+  <!-- Popular Right Now -->
+  <section class="section section-warm">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Popular right now</h2>
+          <p class="section-sub">The plates that leave the kitchen fastest.</p>
+        </div>
+      </div>
+      <div class="popular-grid" id="popular-grid"></div>
+    </div>
+  </section>
+
+  <!-- Full Menu & Checkout -->
+  <section id="order-menu" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Order online</h2>
+          <p class="section-sub">Pick your dishes below, review your cart and place your order in seconds.</p>
+        </div>
+      </div>
+
+      <div class="menu-toolbar">
+        <div class="search-box">
+          <span class="search-icon">&#128269;</span>
+          <input id="search" placeholder="Search biryani, dosa, lollipop…">
+        </div>
+        <div class="cat-pills" id="cat-pills"></div>
+      </div>
+
+      <div class="menu-checkout-layout">
+        <div id="menu"></div>
+
+        <aside id="checkout" class="checkout-card">
+          <h3>Your order &amp; delivery</h3>
+          <p class="section-sub">No account needed. Pay cash or UPI on delivery.</p>
+
+          <div class="cart-lines" id="summary">Your cart is empty.</div>
+
+          <div class="field-group">
+            <input id="name" placeholder="Your name">
+            <input id="phone" inputmode="numeric" placeholder="10-digit phone number">
+            <textarea id="address" placeholder="Full delivery address and landmark"></textarea>
+          </div>
+
+          <button id="place" class="place-btn">Place order (cash / UPI on delivery)</button>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dark Menu Card Showcase -->
+  <section class="dark-showcase">
+    <div class="container showcase-grid">
+      <div>
+        <div class="eyebrow-gold">The Menu Card</div>
+        <h2>Twenty-five dishes, printed prices</h2>
+        <p>
+          Our full menu card, exactly as it hangs in the kitchen. Pick a dish, add it to your cart and pay cash or by UPI.
+        </p>
+        <a href="#order-menu" class="btn-gold">Start an order &rarr;</a>
+        <div class="dark-notes">
+          <span>&#9679; Cash on delivery or pickup</span>
+          <span>&#9679; UPI: GPay, PhonePe, Paytm</span>
+        </div>
+      </div>
+
+      <div class="printed-board">
+        <div class="board-banner">FOOD MENU</div>
+        <div class="board-columns" id="printed-board"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How Ordering Works -->
+  <section id="how-it-works" class="section section-warm">
+    <div class="container how-grid">
+      <div>
+        <h2 class="section-title">How ordering works</h2>
+        <p class="section-sub">Three steps, and no account to create.</p>
+
+        <div class="steps-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div>
+              <h4>Pick your dishes</h4>
+              <p>Browse the menu and add what you want. Quantities can be changed in the cart.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div>
+              <h4>Tell us where</h4>
+              <p>Add your phone number and delivery address, then pay cash or UPI on arrival.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div>
+              <h4>We start cooking</h4>
+              <p>You get an order number with live status updates until your food arrives hot.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pay-card">
+        <h3>Pay your way</h3>
+        <p>Cash on delivery and UPI both work. For UPI, pay the exact total when your order arrives &mdash; no surcharge, no extra fees.</p>
+        <div class="pay-row">
+          <div>&#128181;</div>
+          <div>
+            <strong>Cash on delivery / at pickup</strong>
+            <span>Pay when your food is handed to you.</span>
+          </div>
+        </div>
+        <div class="pay-row">
+          <div>&#128241;</div>
+          <div>
+            <strong>UPI: GPay, PhonePe, Paytm</strong>
+            <span>Scan or pay upon arrival or at pickup.</span>
+          </div>
+        </div>
+        <div class="pay-row">
+          <div>&#128205;</div>
+          <div>
+            <strong>Delivery area</strong>
+            <span>We deliver locally from our kitchen; pickup is always available.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h4>Good Food Kitchen</h4>
+          <p>Good Food. Good Mood. Biryani, starters and tiffins, cooked to order.</p>
+          <div style="font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-top:12px;">Payments Accepted</div>
+          <div class="pay-pills">
+            <span class="pay-pill">Cash</span>
+            <span class="pay-pill">UPI Apps</span>
+          </div>
+        </div>
+        <div>
+          <h4>Order</h4>
+          <p>Address is confirmed with your order. Live status updates appear at the top of this page as the kitchen cooks and dispatches.</p>
+        </div>
+        <div>
+          <h4>Quick links</h4>
+          <div class="footer-links">
+            <a href="#explore">Menu</a>
+            <a href="#checkout">Checkout</a>
+            <a href="staff.html?owner">Staff Portal</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; Good Food Kitchen</span>
+        <span>Prices in INR (&rupee;). Printed menu prices &mdash; no hidden charges.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Sticky Bottom Cart Bar -->
+  <div class="sticky-bar">
+    <div class="sticky-bar-info">
+      <span id="bar-count">0 items</span> &bull; Total <span id="total">₹0</span>
+    </div>
+    <button class="sticky-bar-btn" onclick="scrollToCheckout()">View cart &amp; checkout &rarr;</button>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    const cart = {};
+    let MENU = {}, deliveryFee = 30, outOfStock = new Set(), last, id = localStorage.getItem('order'), activeCat = 'all';
+
+    const CAT_META = {
+      biryani: {
+        title: 'Biryani',
+        desc: 'Slow-cooked basmati, marinated meat and saffron, sealed on dum.'
+      },
+      starters: {
+        title: 'Non-Veg Starters',
+        desc: 'Spiced and shallow-grilled chicken, liver and prawns to open the meal.'
+      },
+      rice: {
+        title: 'Rice',
+        desc: 'Comforting classics and lighter options between courses.'
+      },
+      tiffin: {
+        title: 'Tiffins & Vegetarian',
+        desc: 'Crisp idly and hot griddle batters, served with sambar and chutney.'
+      },
+      other: {
+        title: 'Other Categories',
+        desc: 'Parotta and shawarma from our kitchen\'s range.'
+      }
+    };
+
+    const POPULAR = [
+      { name: 'Dum Biryani', img: 'img/biryani.jpg', desc: 'Basmati layered with marinated chicken, saffron and slow-sealed dum.' },
+      { name: 'Chicken Lollipop (2 pcs)', img: 'img/starters.jpg', desc: 'Frenched chicken wings, crisp-fried and glazed in hot chilli sauce.' },
+      { name: 'Dosa', img: 'img/tiffin.jpg', desc: 'Crisp rice-and-lentil crepe with sambar and coconut chutney.' },
+      { name: 'Shawarma', img: 'img/other.jpg', desc: 'Chicken shawarma wrap with onion, cabbage and garlic sauce.' }
+    ];
+
+    function scrollToCheckout() {
+      $('#checkout').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function selectCategory(cat) {
+      activeCat = cat;
+      draw();
+      if (cat !== 'all') {
+        $('#order-menu').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function updateQty(name, delta) {
+      cart[name] = Math.min(20, (cart[name] || 0) + delta);
+      if (cart[name] <= 0) delete cart[name];
+      draw();
+    }
+
+    function qtyWidget(name, compact = false) {
+      if (outOfStock.has(name)) {
+        return `<button type="button" disabled class="${compact ? 'row-btn' : 'add-btn'}" style="opacity:0.55;cursor:not-allowed;background:var(--bg);color:var(--muted);border-color:var(--border);">Out of stock</button>`;
+      }
+      const q = cart[name] || 0;
+      const safeName = esc(name);
+      if (!q) {
+        return `<button class="${compact ? 'row-btn' : 'add-btn'}" data-n="${safeName}" data-d="1">+ Add</button>`;
+      }
+      if (compact) {
+        return `<div class="row-qty">
+          <button class="row-step" data-n="${safeName}" data-d="-1" aria-label="Remove one">&minus;</button>
+          <b>${q}</b>
+          <button class="row-step" data-n="${safeName}" data-d="1" aria-label="Add one">+</button>
+        </div>`;
+      }
+      return `<div class="qty-control">
+        <button data-n="${safeName}" data-d="-1" aria-label="Remove one">&minus;</button>
+        <span>${q} in cart</span>
+        <button data-n="${safeName}" data-d="1" aria-label="Add one">+</button>
+      </div>`;
+    }
+
+    function renderExplore() {
+      $('#explore-grid').innerHTML = Object.entries(MENU).map(([k, [title, items]]) => {
+        const entries = Object.entries(items);
+        const minPrice = Math.min(...entries.map(([, p]) => p));
+        const meta = CAT_META[k] || { title, desc: '' };
+        return `<article class="cat-card" onclick="selectCategory('${k}')">
+          <div class="cat-img">
+            <img src="img/${k}.jpg" alt="${esc(meta.title)}">
+            <span class="cat-count-pill">${entries.length} ${entries.length === 1 ? 'dish' : 'dishes'}</span>
+          </div>
+          <div class="cat-body">
+            <h3>${esc(meta.title)}</h3>
+            <p>${esc(meta.desc)}</p>
+            <div class="cat-foot">
+              <span class="cat-price">From ₹${minPrice}</span>
+              <span class="cat-cta">View section &rarr;</span>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderPopular() {
+      const priceMap = Object.assign({}, ...Object.values(MENU).map(c => c[1]));
+      $('#popular-grid').innerHTML = POPULAR.map(item => {
+        const price = priceMap[item.name];
+        if (!price) return '';
+        return `<article class="dish-card">
+          <div class="dish-img">
+            <img src="${item.img}" alt="${esc(item.name)}">
+            <span class="price-badge">₹${price}</span>
+          </div>
+          <div class="dish-body">
+            <h3>${esc(item.name)}</h3>
+            <p>${esc(item.desc)}</p>
+            ${qtyWidget(item.name, false)}
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderPrintedBoard() {
+      $('#printed-board').innerHTML = Object.entries(MENU).map(([k, [title, items]], idx) => {
+        const rows = Object.entries(items).map(([n, p]) =>
+          `<div class="board-item"><span>${esc(n)}</span><span>₹${p}</span></div>`
+        ).join('');
+        return `<div class="board-cat">
+          <div class="board-cat-title">${idx + 1}. ${esc(title)}</div>
+          ${rows}
+        </div>`;
+      }).join('');
+    }
+
+    function renderPills() {
+      const pills = [['all', 'All dishes'], ...Object.entries(MENU).map(([k, [t]]) => [k, t])];
+      $('#cat-pills').innerHTML = pills.map(([k, label]) =>
+        `<button class="cat-pill ${activeCat === k ? 'active' : ''}" onclick="selectCategory('${k}')">${esc(label)}</button>`
+      ).join('');
+    }
+
+    function draw() {
+      const q = $('#search').value.trim().toLowerCase();
+      renderPills();
+      renderPopular();
+
+      $('#menu').innerHTML = Object.entries(MENU)
+        .filter(([k]) => activeCat === 'all' || activeCat === k)
+        .map(([k, [title, items]]) => {
+          const rows = Object.entries(items).filter(([n]) => n.toLowerCase().includes(q));
+          if (!rows.length) return '';
+          return `<div class="menu-group">
+            <div class="menu-group-head">
+              <img src="img/${k}.jpg" alt="${esc(title)}">
+              <h3>${esc(title)}</h3>
+            </div>
+            <div class="menu-list">
+              ${rows.map(([n, p]) => `<div class="menu-row">
+                <div>
+                  <div class="menu-row-name">${esc(n)}</div>
+                  <div class="menu-row-price">₹${p}</div>
+                </div>
+                ${qtyWidget(n, true)}
+              </div>`).join('')}
+            </div>
+          </div>`;
+        }).join('') || '<div class="menu-row">No dishes match your search.</div>';
+
+      const price = Object.assign({}, ...Object.values(MENU).map(c => c[1]));
+      const lines = Object.entries(cart);
+      const count = lines.reduce((s, [, c]) => s + c, 0);
+      const subtotal = lines.reduce((s, [n, c]) => s + c * price[n], 0);
+      const fee = lines.length ? deliveryFee : 0;
+      const total = subtotal + fee;
+
+      $('#nav-count').textContent = count;
+      $('#bar-count').textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+      $('#total').textContent = '₹' + total;
+
+      $('#summary').innerHTML = lines.length
+        ? lines.map(([n, c]) =>
+            `<div class="cart-line"><span>${c} &times; ${esc(n)}</span><b>₹${c * price[n]}</b></div>`
+          ).join('') +
+          `<div class="cart-line" style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);"><span>Subtotal</span><span>₹${subtotal}</span></div>` +
+          `<div class="cart-line"><span>Delivery charge</span><span>₹${fee}</span></div>` +
+          `<div class="cart-total-row"><span>Total</span><span>₹${total}</span></div>`
+        : 'Your cart is empty. Add dishes from the menu.';
+    }
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-n]');
+      if (!btn) return;
+      updateQty(btn.dataset.n, +btn.dataset.d);
+    });
+
+    $('#search').oninput = draw;
+
+    $('#place').onclick = async () => {
+      $('#place').disabled = true;
+      const r = await fetch('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          items: cart,
+          name: $('#name').value,
+          phone: $('#phone').value,
+          address: $('#address').value
+        })
+      });
+      const o = await r.json();
+      $('#place').disabled = false;
+      if (!r.ok) return alert(o.error);
+      localStorage.setItem('order', id = o.id);
+      last = null;
+      for (const n in cart) delete cart[n];
+      draw();
+      await track();
+      scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function clearTrackedOrder() {
+      localStorage.removeItem('order');
+      id = null;
+      last = null;
+      $('#track').innerHTML = '';
+    }
+
+    async function track() {
+      if (!id) return;
+      const r = await fetch('/api/orders/' + id);
+      if (!r.ok) return;
+      const o = await r.json();
+      if (!last && (o.status === 'paid' || o.status === 'rejected')) {
+        clearTrackedOrder();
+        return;
+      }
+      const S = {
+        new: 'Order sent',
+        preparing: 'Order accepted & cooking',
+        ready: 'Packed, waiting for rider',
+        out: 'On the way',
+        paid: 'Delivered & paid'
+      };
+      const at = Object.keys(S).indexOf(o.status);
+      const accepted = ['preparing', 'ready', 'out', 'paid'].includes(o.status);
+      const finished = o.status === 'paid' || o.status === 'rejected';
+      const riderInfo = o.rider ? ` &bull; Rider: ${esc(o.rider)}` : '';
+      const feeNote = o.deliveryFee ? ` (incl. ₹${o.deliveryFee} delivery)` : '';
+      const itemsText = (o.items || []).map(i => `${i.qty} × ${esc(i.name)} (₹${i.qty * i.price})`).join(', ');
+      $('#track').innerHTML = `<div class="track-card">
+        <div class="track-head">
+          <h3>Order #${o.no} &mdash; ₹${o.total}<small style="font-weight:500;color:var(--muted);">${feeNote}</small></h3>
+          <span>${o.status === 'rejected' ? 'Unable to accept' : 'Live updates' + riderInfo}${finished ? ` <button type="button" onclick="clearTrackedOrder()" style="margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);font-size:0.78rem;font-weight:700;">Dismiss</button>` : ''}</span>
+        </div>
+        <div style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;line-height:1.5;">
+          <strong style="color:var(--ink);">${esc(o.name)}</strong> &bull; ${esc(o.phone)} &bull; ${esc(o.address)}<br>
+          <span>${itemsText}</span>
+        </div>
+        ${accepted ? '<div style="background:#edf8f0;border:1px solid #9ed4ad;color:#165b2c;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;">&#9989; Order accepted &mdash; Order successful!</div>' : ''}
+        ${o.status === 'rejected'
+          ? '<p style="margin:0;color:var(--crimson);font-weight:600;">The restaurant could not accept this order.</p>'
+          : `<div class="track-steps">${Object.values(S).map((t, i) =>
+              `<div class="track-step ${i <= at ? 'on' : ''}">${i <= at ? '&#9989;' : '&#9203;'} ${t}</div>`
+            ).join('')}</div>`}
+      </div>`;
+      if (last && last !== o.status) alertUser(S[o.status] || 'Order rejected');
+      last = o.status;
+    }
+
+    async function refreshConfig() {
+      const cfg = await fetch('/api/config').then(r => r.json()).catch(() => null);
+      if (!cfg) return;
+      if (typeof cfg.deliveryFee === 'number') deliveryFee = cfg.deliveryFee;
+      outOfStock = new Set(cfg.outOfStock || []);
+      for (const n of Object.keys(cart)) {
+        if (outOfStock.has(n)) delete cart[n];
+      }
+      draw();
+    }
+
+    Promise.all([
+      fetch('/api/menu').then(r => r.json()),
+      fetch('/api/config').then(r => r.json()).catch(() => ({ deliveryFee: 30, outOfStock: [] }))
+    ]).then(([m, cfg]) => {
+      MENU = m;
+      if (typeof cfg.deliveryFee === 'number') deliveryFee = cfg.deliveryFee;
+      outOfStock = new Set(cfg.outOfStock || []);
+      renderExplore();
+      renderPrintedBoard();
+      draw();
+      live(() => { track(); refreshConfig(); });
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    let installPrompt;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      installPrompt = e;
+      $('#install-btn').hidden = false;
+    });
+    $('#install-btn').onclick = async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      $('#install-btn').hidden = true;
+    };
+  </script>
+</body>
+</html>
