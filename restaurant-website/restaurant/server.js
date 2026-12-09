@@ -38,19 +38,20 @@ async function sendNtfy(title,msg){
  }catch(e){console.error('ntfy failed:',e.message)}
 }
 async function sendWebPush(title,bodyText){
- if(!subs.length)return;
+ if(!subs.length){console.log('webpush skipped: no subscribed devices');return}
  const payload=JSON.stringify({title,body:bodyText,url:'/staff.html?owner'});
  const keep=[];
  for(const sub of subs){
   try{await webpush.sendNotification(sub,payload);keep.push(sub)}
-  catch(e){if(e.statusCode!==404&&e.statusCode!==410)keep.push(sub)}
+  catch(e){console.error('webpush error:',e.statusCode||e.message);if(e.statusCode!==404&&e.statusCode!==410)keep.push(sub)}
  }
+ console.log('webpush delivered to',keep.length,'device(s)');
  if(keep.length!==subs.length){subs=keep;fs.writeFileSync('subscriptions.json',JSON.stringify(subs))}
 }
 async function notifyKarthikWhatsApp(o){
  const lines=o.items.map(i=>`${i.qty}x ${i.name} (₹${i.qty*i.price})`).join('\n');
  const msg=`New Order #${o.no} (₹${o.total})\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nItems:\n${lines}`;
- sendWebPush(`New Order #${o.no} (₹${o.total})`,`${o.name} • ${o.items.map(i=>`${i.qty}x ${i.name}`).join(', ')}`);
+ sendWebPush(`New order #${o.no} has been successfully ordered`,`₹${o.total} • ${o.name}`);
  const disc=process.env.DISCORD_WEBHOOK_URL;
  if(disc){
   try{
