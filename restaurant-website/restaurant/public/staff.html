@@ -6,7 +6,11 @@
     <input id="pin" type="password" placeholder="PIN">
     <button>Start receiving orders</button>
   </form>
-  <button id="push-btn" hidden style="margin:8px 0;background:#2d7a3e;">Enable Background Push Notifications</button>
+  <div id="staff-bar" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
+    <button id="push-btn" hidden style="background:#2d7a3e;">Enable Background Push Notifications</button>
+    <button id="logout-btn" type="button" style="background:#555;">Log out</button>
+  </div>
+  <div id="income-box" hidden></div>
   <div id="stock-box" hidden></div>
   <div id="list"></div>
 </main>
@@ -45,36 +49,96 @@ function renderCard(o){
   return `<div class="card ${o.status}"><b>#${o.no} ₹${o.total}</b>${feeNote}, ${label}<br>${o.items.map(i=>i.qty+' × '+i.name).join(', ')}<br>${esc(o.name)}, <a href="tel:${o.phone}">${o.phone}</a><br>${esc(o.address)}${riderLine}${timeLine}${btns?'<br>'+btns:''}</div>`;
 }
 
+function renderIncome(all){
+  const paid=all.filter(o=>o.status==='paid');
+  const byDay={};
+  for(const o of paid){
+    const d=new Date(o.paidAt||o.at);
+    const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const label=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    byDay[key]??={label,count:0,total:0};
+    byDay[key].count++;
+    byDay[key].total+=o.total;
+  }
+  const days=Object.entries(byDay).sort((a,b)=>b[0].localeCompare(a[0]));
+  const grand=paid.reduce((s,o)=>s+o.total,0);
+  const box=$('#income-box');box.hidden=false;
+  box.innerHTML=`<details class="card"><summary style="cursor:pointer;font-weight:800;">Daily Income History (Total: ₹${grand} from ${paid.length} orders)</summary><div style="margin-top:10px;">`+
+    (days.length?days.map(([,v])=>`<div class="row"><span><b>${v.label}</b> (${v.count} ${v.count===1?'order':'orders'})</span><b>₹${v.total}</b></div>`).join(''):'<div style="padding:6px 0;">No completed paid orders yet.</div>')+
+    `</div></details>`;
+}
+
 async function load(){
+  const todayStr=new Date().toDateString();
   const r=await fetch('/api/orders',{headers:headers()});if(!r.ok)return false;const all=await r.json();
+  const isToday=o=>new Date(o.paidAt||o.at).toDateString()===todayStr;
   const fresh=all.filter(o=>o.status===alertOn&&!seen.has(o.id));fresh.forEach(o=>seen.add(o.id));
   if(fresh.length)alertUser(`Order #${fresh.at(-1).no} ${role==='owner'?'received':'ready for pickup'}`);
   if(role==='delivery'){
     const me=riderName();
     $('#head').textContent=`Delivery rider — ${me}`;
     const myHistory=all.filter(o=>o.status==='paid'&&o.rider&&o.rider.toLowerCase()===me.toLowerCase());
-    const today=myHistory.filter(o=>new Date(o.paidAt).toDateString()===new Date().toDateString());
-    $('#cash').textContent=`${me}: ${today.length} deliveries today (₹${today.reduce((s,o)=>s+o.total,0)}) · ${myHistory.length} total deliveries`;
+    const myToday=myHistory.filter(isToday);
+    $('#cash').textContent=`${me}: ${myToday.length} deliveries today (₹${myToday.reduce((s,o)=>s+o.total,0)}) · ${myHistory.length} total deliveries`;
     const active=all.filter(o=>o.status==='ready'||o.status==='out');
     $('#list').innerHTML=
-      `<h2>Active &amp; Ready for Pickup</h2>`+
+      `<h2>Today's Deliveries (${todayStr})</h2>`+
       (active.slice().reverse().map(renderCard).join('')||'<div class="card">No active deliveries right now.</div>')+
-      `<h2>Past Delivery History (${esc(me)})</h2>`+
-      (myHistory.slice().reverse().map(renderCard).join('')||'<div class="card">No past deliveries yet for '+esc(me)+'.</div>');
+      (myToday.length?`<h2>Delivered Today (${esc(me)})</h2>`+myToday.slice().reverse().map(renderCard).join(''):'')+
+      `<details class="card" style="margin-top:12px;"><summary style="cursor:pointer;font-weight:800;">Past Delivery History (${myHistory.length} total)</summary><div style="margin-top:10px;">`+
+      (myHistory.slice().reverse().map(renderCard).join('')||'<div>No past deliveries yet for '+esc(me)+'.</div>')+
+      `</div></details>`;
   }else{
-    const today=all.filter(o=>o.status==='paid'&&new Date(o.paidAt).toDateString()===new Date().toDateString());
-    $('#cash').textContent=`Cash collected today: ₹${today.reduce((s,o)=>s+o.total,0)} from ${today.length} orders`;
-    $('#list').innerHTML=all.slice().reverse().map(renderCard).join('')||'<div class="card">No orders yet. New ones appear here.</div>';
+    const todayOrders=all.filter(o=>(!['paid','rejected'].includes(o.status))||isToday(o));
+    const todayPaid=todayOrders.filter(o=>o.status==='paid');
+    $('#cash').textContent=`Cash collected today: ₹${todayPaid.reduce((s,o)=>s+o.total,0)} from ${todayPaid.length} orders`;
+    $('#list').innerHTML=todayOrders.slice().reverse().map(renderCard).join('')||'<div class="card">No orders today yet. New ones appear here.</div>';
+    renderIncome(all);
     renderStock();
   }
   return true;
 }
 
+const SKEY='staff_session_'+role;
+function saveSession(){
+  localStorage.setItem(SKEY,JSON.stringify({pin:$('#pin').value,rider:riderName(),day:new Date().toDateString()}));
+}
+async function enterPortal(){
+  $('#login').hidden=true;
+  $('#staff-bar').hidden=false;
+  if(role==='owner'&&'serviceWorker'in navigator&&'PushManager'in window)$('#push-btn').hidden=false;
+  live(load);
+}
+$('#logout-btn').onclick=()=>{localStorage.removeItem(SKEY);location.reload()};
+
 $('#login').onsubmit=async e=>{
   e.preventDefault();
   if(role==='delivery'&&!riderName())return alert('Please enter your delivery boy name.');
-  if(await load()){$('#login').hidden=true;if(role==='owner'&&'serviceWorker'in navigator&&'PushManager'in window)$('#push-btn').hidden=false;live(load)}else alert('Wrong PIN');
+  if(await load()){saveSession();enterPortal()}else alert('Wrong PIN');
 };
+
+(async()=>{
+  try{
+    const saved=JSON.parse(localStorage.getItem(SKEY)||'null');
+    if(saved&&saved.day===new Date().toDateString()){
+      $('#pin').value=saved.pin||'';
+      if(role==='delivery')$('#rider').value=saved.rider||'';
+      if(await load())enterPortal();
+    }else if(saved){
+      localStorage.removeItem(SKEY);
+    }
+  }catch{}
+})();
+
+let lastDay=new Date().toDateString();
+setInterval(()=>{
+  const nowDay=new Date().toDateString();
+  if(nowDay!==lastDay){
+    lastDay=nowDay;
+    localStorage.removeItem(SKEY);
+    location.reload();
+  }
+},60000);
 
 $('#push-btn').onclick=async()=>{
   try{
