@@ -1,0 +1,16 @@
+{
+  "name": "good-food-kitchen",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Good Food Kitchen ordering, kitchen & delivery PWA",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0"
+  }
+}

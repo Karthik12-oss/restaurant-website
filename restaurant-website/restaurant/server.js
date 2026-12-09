@@ -1,5 +1,5 @@
-// Run: node server.js   (Node 18+, no installs needed)
-const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+// Run: node server.js   (Node 18+)
+const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),webpush=require('web-push');
 const PORT=process.env.PORT||3000;
 const DELIVERY_FEE=Number(process.env.DELIVERY_FEE??30);
 const PINS={owner:process.env.OWNER_PIN||'1111',delivery:process.env.DELIVERY_PIN||'2222'};
@@ -12,6 +12,15 @@ const MENU={
 const PRICE=Object.assign({},...Object.values(MENU).map(c=>c[1]));
 let orders=[];try{orders=JSON.parse(fs.readFileSync('orders.json'))}catch{}
 let outOfStock=[];try{outOfStock=JSON.parse(fs.readFileSync('stock.json'))}catch{}
+let subs=[];try{subs=JSON.parse(fs.readFileSync('subscriptions.json'))}catch{}
+let VAPID={publicKey:process.env.VAPID_PUBLIC_KEY,privateKey:process.env.VAPID_PRIVATE_KEY};
+if(!VAPID.publicKey||!VAPID.privateKey){
+ try{VAPID=JSON.parse(fs.readFileSync('vapid.json'))}catch{
+  VAPID=webpush.generateVAPIDKeys();
+  fs.writeFileSync('vapid.json',JSON.stringify(VAPID));
+ }
+}
+webpush.setVapidDetails('mailto:orders@goodfoodkitchen.local',VAPID.publicKey,VAPID.privateKey);
 const clients=new Set();
 const changed=()=>{fs.writeFileSync('orders.json',JSON.stringify(orders));clients.forEach(c=>c.write('data: x\n\n'))};
 const stockChanged=()=>{fs.writeFileSync('stock.json',JSON.stringify(outOfStock));clients.forEach(c=>c.write('data: x\n\n'))};
@@ -28,9 +37,36 @@ async function sendNtfy(title,msg){
   if(!r.ok)console.error('ntfy error:',r.status,await r.text());
  }catch(e){console.error('ntfy failed:',e.message)}
 }
+async function sendWebPush(title,bodyText){
+ if(!subs.length)return;
+ const payload=JSON.stringify({title,body:bodyText,url:'/staff.html?owner'});
+ const keep=[];
+ for(const sub of subs){
+  try{await webpush.sendNotification(sub,payload);keep.push(sub)}
+  catch(e){if(e.statusCode!==404&&e.statusCode!==410)keep.push(sub)}
+ }
+ if(keep.length!==subs.length){subs=keep;fs.writeFileSync('subscriptions.json',JSON.stringify(subs))}
+}
 async function notifyKarthikWhatsApp(o){
  const lines=o.items.map(i=>`${i.qty}x ${i.name} (₹${i.qty*i.price})`).join('\n');
  const msg=`New Order #${o.no} (₹${o.total})\nCustomer: ${o.name} (${o.phone})\nAddress: ${o.address}\nItems:\n${lines}`;
+ sendWebPush(`New Order #${o.no} (₹${o.total})`,`${o.name} • ${o.items.map(i=>`${i.qty}x ${i.name}`).join(', ')}`);
+ const disc=process.env.DISCORD_WEBHOOK_URL;
+ if(disc){
+  try{
+   const r=await fetch(disc,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:`**New Order #${o.no} (₹${o.total})**\n${msg}`})});
+   console.log('discord status:',r.status);
+   if(!r.ok)console.error('Discord error:',r.status,await r.text());
+  }catch(e){console.error('Discord failed:',e.message)}
+ }
+ const tgTok=process.env.TELEGRAM_BOT_TOKEN,tgChat=process.env.TELEGRAM_CHAT_ID;
+ if(tgTok&&tgChat){
+  try{
+   const r=await fetch(`https://api.telegram.org/bot${tgTok}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:tgChat,text:msg})});
+   console.log('telegram status:',r.status);
+   if(!r.ok)console.error('Telegram error:',r.status,await r.text());
+  }catch(e){console.error('Telegram failed:',e.message)}
+ }
  sendNtfy(`New Order #${o.no} (Rs.${o.total})`,msg);
  const cmbKey=process.env.CALLMEBOT_API_KEY;
  if(cmbKey){
@@ -57,6 +93,13 @@ http.createServer(async(req,res)=>{try{
  if(p==='/events'){res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache'});res.write('\n');clients.add(res);return req.on('close',()=>clients.delete(res))}
  if(p==='/api/menu')return send(res,200,MENU);
  if(p==='/api/config')return send(res,200,{deliveryFee:DELIVERY_FEE,outOfStock});
+ if(p==='/api/push/key')return send(res,200,{publicKey:VAPID.publicKey});
+ if(p==='/api/push/subscribe'&&req.method==='POST'){
+  if(!staff||role!=='owner')return send(res,401,{error:'Wrong PIN'});
+  const sub=await body(req);
+  if(!sub?.endpoint)return send(res,400,{error:'Invalid subscription'});
+  if(!subs.some(s=>s.endpoint===sub.endpoint)){subs.push(sub);fs.writeFileSync('subscriptions.json',JSON.stringify(subs))}
+  return send(res,200,{ok:true})}
  if(p==='/api/stock'&&req.method==='POST'){
   if(!staff||role!=='owner')return send(res,401,{error:'Wrong PIN'});
   const{name,inStock}=await body(req);
