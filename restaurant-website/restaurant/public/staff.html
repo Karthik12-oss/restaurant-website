@@ -6,6 +6,7 @@
     <input id="pin" type="password" placeholder="PIN">
     <button>Start receiving orders</button>
   </form>
+  <button id="push-btn" hidden style="margin:8px 0;background:#2d7a3e;">Enable Background Push Notifications</button>
   <div id="stock-box" hidden></div>
   <div id="list"></div>
 </main>
@@ -72,7 +73,25 @@ async function load(){
 $('#login').onsubmit=async e=>{
   e.preventDefault();
   if(role==='delivery'&&!riderName())return alert('Please enter your delivery boy name.');
-  if(await load()){$('#login').hidden=true;live(load)}else alert('Wrong PIN');
+  if(await load()){$('#login').hidden=true;if(role==='owner'&&'serviceWorker'in navigator&&'PushManager'in window)$('#push-btn').hidden=false;live(load)}else alert('Wrong PIN');
+};
+
+$('#push-btn').onclick=async()=>{
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted')return alert('Please allow notifications in browser settings.');
+    const reg=await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    const{publicKey}=await fetch('/api/push/key').then(r=>r.json());
+    const pad='='.repeat((4-publicKey.length%4)%4);
+    const b64=(publicKey+pad).replace(/-/g,'+').replace(/_/g,'/');
+    const key=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    const r=await fetch('/api/push/subscribe',{method:'POST',headers:headers(),body:JSON.stringify(sub)});
+    if(!r.ok)throw new Error('Subscribe failed');
+    $('#push-btn').textContent='Push Notifications Enabled';
+    $('#push-btn').disabled=true;
+  }catch(e){alert('Could not enable push: '+e.message)}
 };
 
 $('#list').onclick=async e=>{

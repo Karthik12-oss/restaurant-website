@@ -41,3 +41,29 @@ self.addEventListener('fetch', e => {
       .catch(() => caches.match(e.request))
   );
 });
+
+self.addEventListener('push', e => {
+  let d = { title: 'New Order', body: 'Open Good Food Kitchen to view.', url: '/staff.html?owner' };
+  try { if (e.data) d = { ...d, ...e.data.json() }; } catch {}
+  e.waitUntil(
+    self.registration.showNotification(d.title, {
+      body: d.body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      data: { url: d.url || '/staff.html?owner' }
+    })
+  );
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const target = e.notification.data?.url || '/staff.html?owner';
+  e.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+      for (const c of list) {
+        if (c.url.includes('staff.html') && 'focus' in c) return c.focus();
+      }
+      return clients.openWindow(target);
+    })
+  );
+});
