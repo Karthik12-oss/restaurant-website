@@ -1250,35 +1250,102 @@ button {
 }
 
 @media (max-width: 600px) {
+  body {
+    padding-bottom: 76px;
+  }
   .container {
     padding: 0 16px;
   }
   .nav-inner {
-    height: auto;
-    flex-wrap: wrap;
-    padding: 10px 0;
-    gap: 10px;
+    height: 62px;
+    gap: 8px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .brand-name {
+    font-size: 1.02rem;
   }
   .nav-links {
-    order: 3;
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .nav-cart-btn {
+    padding: 8px 14px;
     font-size: 0.84rem;
   }
-  .nav-links a {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 5px 12px;
-    color: var(--ink);
+  .hero {
+    padding: 24px 0 32px;
+  }
+  .hero-grid {
+    gap: 24px;
+  }
+  .hero h1 {
+    font-size: 2.1rem;
+    margin: 12px 0;
+  }
+  .hero-lead {
+    font-size: 0.94rem;
+    margin-bottom: 20px;
+  }
+  .hero-actions {
+    gap: 10px;
+  }
+  .btn-primary,
+  .btn-secondary {
+    padding: 11px 18px;
+    font-size: 0.88rem;
   }
   .hero-float-card {
     position: static;
     margin-top: 12px;
+    padding: 10px 12px;
+  }
+  .features-strip {
+    padding: 20px 0;
+  }
+  .features-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .feature-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+  .feature-title {
+    font-size: 0.84rem;
+  }
+  .feature-desc {
+    font-size: 0.74rem;
+  }
+  .section {
+    padding: 36px 0;
+  }
+  .section-head {
+    margin-bottom: 18px;
+  }
+  .cat-grid,
+  .popular-grid,
+  .board-columns {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .dish-img,
+  .cat-img {
+    aspect-ratio: 16 / 9;
+  }
+  .dark-showcase {
+    padding: 44px 0;
+  }
+  .printed-board {
+    padding: 14px;
+  }
+  .checkout-card,
+  .pay-card {
+    padding: 18px;
+  }
+  .search-box {
+    max-width: 100%;
   }
   .search-box input,
   .field-group input,
@@ -1286,15 +1353,13 @@ button {
     font-size: 16px;
   }
   .sticky-bar {
-    padding: 10px 14px;
+    padding: 10px 16px;
   }
-  .features-grid,
-  .cat-grid,
-  .popular-grid,
-  .board-columns {
-    grid-template-columns: 1fr;
+  .sticky-bar-info {
+    font-size: 0.86rem;
   }
-  .hero {
-    padding: 28px 0 40px;
+  .sticky-bar-btn {
+    padding: 8px 14px;
+    font-size: 0.82rem;
   }
 }
