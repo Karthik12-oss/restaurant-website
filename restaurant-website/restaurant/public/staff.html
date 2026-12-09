@@ -150,6 +150,8 @@ $('#push-btn').onclick=async()=>{
     const pad='='.repeat((4-publicKey.length%4)%4);
     const b64=(publicKey+pad).replace(/-/g,'+').replace(/_/g,'/');
     const key=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const old=await reg.pushManager.getSubscription();
+    if(old)await old.unsubscribe();
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
     const r=await fetch('/api/push/subscribe',{method:'POST',headers:headers(),body:JSON.stringify(sub)});
     if(!r.ok)throw new Error('Subscribe failed');
