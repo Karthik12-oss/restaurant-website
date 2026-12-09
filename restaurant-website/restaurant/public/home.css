@@ -1250,8 +1250,43 @@ button {
 }
 
 @media (max-width: 600px) {
+  .container {
+    padding: 0 16px;
+  }
+  .nav-inner {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    gap: 10px;
+  }
   .nav-links {
-    display: none;
+    order: 3;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 0.84rem;
+  }
+  .nav-links a {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    color: var(--ink);
+  }
+  .hero-float-card {
+    position: static;
+    margin-top: 12px;
+  }
+  .search-box input,
+  .field-group input,
+  .field-group textarea {
+    font-size: 16px;
+  }
+  .sticky-bar {
+    padding: 10px 14px;
   }
   .features-grid,
   .cat-grid,
@@ -1260,6 +1295,6 @@ button {
     grid-template-columns: 1fr;
   }
   .hero {
-    padding: 36px 0 48px;
+    padding: 28px 0 40px;
   }
 }
